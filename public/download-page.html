@@ -742,7 +742,7 @@
 
     // Marie exports each photo in several versions and names them by use
     // ("Sunny-For-Print.jpg", "Sunny-by-Marie-Feutrier-For-web-use-01.jpg",
-    // "Sunny-Profile-Square.jpg"), so the page shows one card per photo with a
+    // "Sunny-Profile-Square.jpg" or "Sunny-Profile-Picture-01.jpg"), so the page shows one card per photo with a
     // button per version. The versions of one photo share the camera's capture
     // time (EXIF, to the hundredth of a second, stored by the send tool as
     // `taken`): the profile square is a cropped clone in Capture One and keeps
@@ -757,7 +757,7 @@
         btn: 'Web', set: 'All for web' },
       { key: 'print', match: /for[\s_-]*print/i, linked: true, heavy: true, zipLabel: 'For-Print',
         btn: 'Print', set: 'All for print' },
-      { key: 'square', match: /profile[\s_-]*square/i, linked: true, zipLabel: 'Profile-Picture',
+      { key: 'square', match: /profile[\s_-]*(square|picture)/i, linked: true, zipLabel: 'Profile-Picture',
         btn: 'Profile picture' },
       // Two crops per photo: square and 2.5 x 3.5 in portrait, told apart by shape.
       { key: 'eras', match: /(^|[\s_-])eras([\s_.-]|$)/i, zipLabel: 'ERAS',
