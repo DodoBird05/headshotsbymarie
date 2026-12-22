@@ -11,6 +11,7 @@ export interface Review {
 }
 
 export const section1Reviews: Review[] = [
+  { author: 'Will S.', rating: 5, source: 'Google', text: 'Marie did my headshots for work and went above and beyond! Her setup is incredibly professional, personal, and she gets to know you. I am very pleased with my headshots, and would highly recommend anyone looking for photos to schedule a session with Marie!' },
   { author: 'Elizabeth W.', rating: 5, source: 'Google', text: 'Marie is an expert portrait photographer! I had a great time at the shoot, and I came away with some gorgeous photos.' },
   { author: 'Jackie R.', rating: 5, source: 'Google', text: 'Marie was amazing to work with. The environment was so relaxed. Marie didn\'t rush anything yet at the same time she was so efficient. You can tell she has so much experience doing this as she is easy breazy, professional, talented and fun.' },
   { author: 'Heidi L.', rating: 5, source: 'Google', text: 'Hands down, best head shots EVER!! And… Marie is absolutely wonderfully lovely to work with. Kindness, excellence and joy all at the same time. 🙏🏻♥️😘' },
