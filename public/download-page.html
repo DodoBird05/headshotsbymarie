@@ -749,7 +749,8 @@
     // it. The numbers in the names do NOT line up between versions, so when
     // every file carries a capture time, that alone ties them. Older deliveries
     // whose web exports had no capture time fall back to the number after the
-    // keyword (none = 0). ERAS files join the card with the same capture time,
+    // keyword (none = 0). Two edits of one shot (color and black and white) share
+    // a capture time: each gets its own card, paired in file order. ERAS files join the card with the same capture time,
     // or get a card of their own. Order = button order on a card. `set` labels
     // the "Or choose" button that takes the whole group; leave it out for none.
     var PHOTO_GROUPS = [
@@ -776,27 +777,39 @@
     // Returns the cards (photos with their versions, in PHOTO_GROUPS order) and
     // the groups that have at least one file.
     function buildCards(photos) {
-      var cards = [], byKey = {}, used = {}, unlinked = [];
+      var cards = [], byKey = {}, perKey = {}, used = {}, unlinked = [];
       var takenOf = function(p) { return typeof p.taken === 'string' ? p.taken : ''; };
       var byTime = photos.every(function(p) {
         return !groupOf(String(p.name || p.file.split('/').pop())).linked || takenOf(p);
       });
-      photos.forEach(function(p, i) {
+      var files = photos.map(function(p, i) {
         var name = String(p.name || p.file.split('/').pop());
         var g = groupOf(name);
         used[g.key] = true;
         var m = g.match ? name.slice(name.search(g.match)).match(/\d+/) : null;
         var n = m ? +m[0] : 0;
         var version = { group: g, p: p, name: name };
-        if (!g.linked) { unlinked.push({ v: version, n: n, i: i }); return; }
         var key = byTime ? takenOf(p) : n;
-        var card = byKey[key];
-        if (!card || card.versions.some(function(v) { return v.group === g; })) {
-          card = { order: 0, n: n, key: key, i: i, versions: [] };
-          if (!byKey[key]) byKey[key] = card;
+        var slot = g.key + ' ' + key;
+        perKey[slot] = (perKey[slot] || 0) + 1;
+        return { v: version, g: g, n: n, i: i, key: key, slot: slot };
+      });
+      files.forEach(function(f) {
+        if (!f.g.linked) { unlinked.push({ v: f.v, n: f.n, i: f.i }); return; }
+        var same = byKey[f.key] = byKey[f.key] || [];
+        var open = same.filter(function(c) {
+          return !c.versions.some(function(v) { return v.group === f.g; });
+        });
+        // Fewer files than edits (only one of them was exported for print): the
+        // number is the only clue to which edit it is. Otherwise pair in order.
+        var card = (perKey[f.slot] < same.length &&
+          open.filter(function(c) { return c.n === f.n; })[0]) || open[0];
+        if (!card) {
+          card = { order: 0, n: f.n, key: f.key, i: f.i, versions: [] };
+          same.push(card);
           cards.push(card);
         }
-        card.versions.push(version);
+        card.versions.push(f.v);
       });
       unlinked.forEach(function(u) {
         var taken = typeof u.v.p.taken === 'string' ? u.v.p.taken : '';
